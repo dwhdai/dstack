@@ -1,0 +1,202 @@
+<!doctype html>
+<!-- A working example for a made-up product. Replace the copy, palette, fonts and shots; keep the structure. -->
+<html lang="en" data-resolution="landscape" data-safe="full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      /* 1. The product's own look goes here: palette and fonts sampled from it. */
+      :root {
+        --ground: #f3efe2; --ink: #1f2a22; --accent: #1f7a45; --pop: #ffb347; --card: #fffdf6; --quiet: #56604f;
+        --display: "Archivo Black", sans-serif; --body: "Inter", sans-serif;
+      }
+
+      /* 2. Sizes per format. Mobile is laid out again, not a squeezed desktop: one thing at a time, stacked. */
+      html[data-resolution="landscape"] {
+        --w: 1920px; --h: 1080px; --pad: 90px 140px;
+        --xl: 190px; --l: 110px; --m: 54px; --s: 40px;
+      }
+      html[data-resolution="portrait"] {
+        --w: 1080px; --h: 1920px; --pad: 160px 80px;
+        --xl: 190px; --l: 128px; --m: 60px; --s: 46px;
+      }
+      /* TikTok, Reels and Shorts draw buttons and captions over the frame. This box is clear on all three. */
+      html[data-resolution="portrait"][data-safe="social"] { --pad: 300px 310px 680px 130px; --xl: 138px; --l: 96px; --m: 50px; --s: 38px; }
+      html[data-resolution="square"] {
+        --w: 1080px; --h: 1080px; --pad: 80px;
+        --xl: 150px; --l: 92px; --m: 46px; --s: 34px;
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: var(--w); height: var(--h); overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: var(--w); height: var(--h); overflow: hidden; background: var(--ground); color: var(--ink); font-family: var(--body); }
+      .clip { position: absolute; inset: 0; width: var(--w); height: var(--h); }
+      .center { position: absolute; inset: 0; padding: var(--pad); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+      .display { font-family: var(--display); line-height: 1.02; letter-spacing: -0.01em; }
+      .xl { font-size: var(--xl); } .l { font-size: var(--l); } .m { font-size: var(--m); } .s { font-size: var(--s); }
+      .word { display: inline-block; }
+      .accent { color: var(--accent); }
+
+      /* Tension: three ignored reminders, then the punchline */
+      #tension .stack { display: flex; flex-direction: column; gap: 26px; width: 900px; max-width: 100%; }
+      .note { display: flex; justify-content: space-between; gap: 24px; background: var(--card); border-radius: 26px; padding: 30px 36px; font-size: var(--s); box-shadow: 0 10px 30px rgba(31, 42, 34, 0.12); }
+      .note b { font-weight: 600; } .note span { color: var(--quiet); }
+      #punch { position: absolute; background: var(--ink); color: var(--ground); padding: 0.12em 0.3em; }
+
+      /* Bridge: what the product is, in one card */
+      #bridge { background: var(--pop); }
+      #bridge .m { margin-top: 36px; font-weight: 600; }
+
+      /* Demo: a phone on mobile and square, a window on desktop */
+      .device { position: absolute; background: var(--ink); overflow: hidden; }
+      .screen { position: relative; width: 100%; height: 100%; background: var(--card); overflow: hidden; }
+      .caps { position: absolute; left: 0; right: 0; height: 130px; z-index: 5; }
+      .cap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; }
+      .cap span { font-family: var(--display); font-size: var(--m); background: var(--ink); color: var(--ground); padding: 18px 36px; }
+      html[data-resolution="landscape"] .device { left: 360px; top: 230px; width: 1200px; height: 760px; border-radius: 26px; padding: 18px; }
+      html[data-resolution="landscape"] .caps { top: 60px; }
+      html[data-resolution="portrait"] .device { left: 130px; top: 400px; width: 820px; height: 1340px; border-radius: 96px; padding: 24px; }
+      html[data-resolution="portrait"] .screen { border-radius: 74px; }
+      html[data-resolution="portrait"] .caps { top: 190px; }
+      html[data-resolution="portrait"][data-safe="social"] .device { left: 80px; top: 450px; width: 750px; height: 1400px; } /* the phone may run under the app's buttons; its words may not */
+      html[data-resolution="portrait"][data-safe="social"] .caps { top: 295px; right: 170px; }
+      html[data-resolution="portrait"][data-safe="social"] .cap span { padding: 14px 24px; }
+      html[data-resolution="square"] .device { left: 240px; top: 200px; width: 600px; height: 820px; border-radius: 60px; padding: 18px; }
+      html[data-resolution="square"] .screen { border-radius: 44px; }
+      html[data-resolution="square"] .caps { top: 40px; }
+      .screen .head { padding: 64px 48px 24px; font-family: var(--display); font-size: var(--m); }
+      .plant { position: relative; display: flex; align-items: center; justify-content: space-between; margin: 24px 32px 0; padding: 36px 32px; border-radius: 24px; background: #ece7d6; font-size: var(--s); }
+      .plant b { font-weight: 600; }
+      .plant .state { position: relative; min-width: 220px; text-align: right; font-weight: 600; }
+      .plant .state i { font-style: normal; } .plant .state i + i { position: absolute; right: 0; top: 0; color: var(--accent); opacity: 0; }
+      .dot { position: absolute; left: 46%; top: 50%; width: 76px; height: 76px; margin-top: -38px; border-radius: 50%; background: var(--pop); opacity: 0; }
+
+      .screen .foot { margin: 40px 48px 0; font-size: var(--s); color: var(--quiet); }
+
+      /* End card */
+      #cta { margin-top: 60px; background: var(--accent); color: #fff; font-family: var(--display); font-size: var(--m); padding: 30px 60px; border-radius: 20px; }
+      #end .m { margin-top: 24px; } #end .s { margin-top: 34px; color: var(--quiet); }
+    </style>
+  </head>
+  <body>
+    <!-- Shots play in this order. data-duration is yours to set; scripts/retime.py works out every data-start. -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="20" data-width="1920" data-height="1080" data-fps="30">
+
+      <!-- Hook: one line, on screen from the first frame, gone in about two seconds -->
+      <section id="hook" class="clip" data-start="0" data-duration="2.4" data-stretch="no" data-track-index="0">
+        <div class="center"><div class="display xl">
+          <span class="word">YOUR</span> <span class="word accent">FERN</span> <span class="word">IS</span> <span class="word">NOT</span> <span class="word">ASLEEP.</span>
+        </div></div>
+      </section>
+
+      <!-- Tension: the problem, shown rather than described -->
+      <section id="tension" class="clip" data-start="2.4" data-duration="4.6" data-track-index="0">
+        <div class="center">
+          <div class="stack">
+            <div class="note"><b>Water the fern</b><span>Snoozed</span></div>
+            <div class="note"><b>Water the fern</b><span>Snoozed</span></div>
+            <div class="note"><b>Water the fern!!</b><span>Snoozed</span></div>
+          </div>
+          <div id="punch" class="display xl">CRISPY.</div>
+        </div>
+      </section>
+
+      <!-- Bridge: says what the product is before showing it -->
+      <section id="bridge" class="clip" data-start="7" data-duration="3" data-stretch="no" data-track-index="0">
+        <div class="center">
+          <div class="display l"><span class="word">SPROUT</span> <span class="word">WATCHES</span> <span class="word">YOUR</span> <span class="word">PLANTS.</span></div>
+          <div class="m">One short list, every morning.</div>
+        </div>
+      </section>
+
+      <!-- Demo: the product doing its job, one caption per step -->
+      <section id="demo" class="clip" data-start="10" data-duration="6.5" data-track-index="0">
+        <div id="caps" class="caps"></div>
+        <div class="device"><div class="screen">
+          <div class="head">Thirsty today</div>
+          <div class="plant" id="fern"><b>Fern</b><div class="state" data-layout-allow-overlap><i>Thirsty</i><i>Watered</i></div><div class="dot"></div></div>
+          <div class="plant" id="fig"><b>Fig</b><div class="state" data-layout-allow-overlap><i>Thirsty</i><i>Watered</i></div><div class="dot"></div></div>
+          <div class="plant" id="cactus"><b>Cactus</b><div class="state"><i>Fine</i></div></div>
+          <div class="foot">Next check: 7 AM</div>
+        </div></div>
+      </section>
+
+      <!-- End card: name, one line, what to do, where -->
+      <section id="end" class="clip" data-start="16.5" data-duration="3.5" data-stretch="no" data-track-index="0">
+        <div class="center">
+          <div class="display xl" id="logo">Sprout</div>
+          <div class="m">Keep something alive.</div>
+          <div id="cta">Get the app</div>
+          <div class="s">sprout.example</div>
+        </div>
+      </section>
+
+      <audio id="sfx" class="clip" src="assets/audio/sfx.wav" data-start="0" data-duration="20" data-track-index="1" data-volume="0.9"></audio>
+    </div>
+
+    <!-- Moments that have a sound, in each shot's own time. scripts/make_sfx.py reads this list. -->
+    <script type="application/json" id="cues">
+      [
+        { "id": "hook-in", "shot": "hook", "at": 0.1, "sound": "thud" },
+        { "id": "note-1", "shot": "tension", "at": 0.2, "sound": "pop" },
+        { "id": "note-2", "shot": "tension", "at": 0.7, "sound": "pop" },
+        { "id": "note-3", "shot": "tension", "at": 1.2, "sound": "pop" },
+        { "id": "punch", "shot": "tension", "at": 2.8, "sound": "boom" },
+        { "id": "bridge-in", "shot": "bridge", "at": 0.05, "sound": "whoosh" },
+        { "id": "tap-fern", "shot": "demo", "at": 2.2, "sound": "tap" },
+        { "id": "tap-fig", "shot": "demo", "at": 3.8, "sound": "tap" },
+        { "id": "done", "shot": "demo", "at": 4.9, "sound": "chime" },
+        { "id": "logo-in", "shot": "end", "at": 0.1, "sound": "boom" },
+        { "id": "cta-in", "shot": "end", "at": 0.9, "sound": "pop" }
+      ]
+    </script>
+    <script src="assets/film.js"></script>
+    <script>
+      const { at, shot, words, rise, stamp, drift, caption, press, finish } = window.Film;
+
+      shot("hook", (t, len) => {
+        // The first frame is the thumbnail on social players, so the line is already there at 0 s.
+        t.fromTo("#hook .accent", { scale: 1.1, rotation: -3 }, { scale: 1, rotation: 0, duration: 0.4, ease: "back.out(2)" }, at("hook-in"));
+        drift(t, "#hook .center", len);
+      });
+
+      shot("tension", (t, len) => {
+        gsap.utils.toArray("#tension .note").forEach((n, i) => rise(t, n, at("note-" + (i + 1))));
+        t.to("#tension .stack", { opacity: 0, scale: 0.9, duration: 0.12 }, at("punch") - 0.1);
+        stamp(t, "#punch", at("punch"));
+        t.to("#punch", { scale: 1.06, duration: len - at("punch") - 0.4, ease: "none" }, at("punch") + 0.4);
+      });
+
+      shot("bridge", (t, len) => {
+        words(t, "#bridge .word", at("bridge-in"));
+        rise(t, "#bridge .m", 0.8);
+        drift(t, "#bridge .center", len);
+      });
+
+      shot("demo", (t, len) => {
+        t.fromTo(".device", { y: 160, scale: 0.92, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.6, ease: "power3.out" }, 0);
+        t.to(".device", { scale: 1.03, duration: len - 0.7, ease: "none" }, 0.7);
+        caption(t, "#caps", "SEE WHO'S THIRSTY", 0.4, 1.7);
+        caption(t, "#caps", "TAP TO WATER", 1.8, 4.5);
+        caption(t, "#caps", "THAT'S IT", at("done") - 0.1, len - 0.15);
+        ["fern", "fig"].forEach((p) => {
+          const when = at("tap-" + p);
+          press(t, `#${p} .dot`, "#" + p, when);
+          t.set(`#${p} .state i:first-child`, { opacity: 0 }, when + 0.1);
+          t.set(`#${p} .state i:last-child`, { opacity: 1 }, when + 0.1);
+        });
+      });
+
+      shot("end", (t, len) => {
+        stamp(t, "#logo", at("logo-in"), 0);
+        rise(t, "#end .m", 0.5);
+        rise(t, "#cta", at("cta-in"));
+        rise(t, "#end .s", 1.2);
+        drift(t, "#end .center", len);
+      });
+
+      finish("main");
+    </script>
+  </body>
+</html>
