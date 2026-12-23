@@ -1,0 +1,13 @@
+{
+  "name": "dstack",
+  "owner": {
+    "name": "David Dai"
+  },
+  "plugins": [
+    {
+      "name": "dstack",
+      "source": "./",
+      "description": "Skills for Claude Code"
+    }
+  ]
+}
