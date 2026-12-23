@@ -69,7 +69,7 @@ For a tall video:
 
 ## Fonts and assets
 
-- Naming a Google Font in `font-family` is enough: HyperFrames fetches it when it renders. For any other font, put the file in `assets/fonts` and add an `@font-face`.
+- HyperFrames supplies a set of common fonts by name, Inter and Archivo Black among them. For any other, Google Fonts included, put the file in `assets/fonts` and add an `@font-face`. The check reports `font_family_without_font_face` when one is missing, and the text would render in a fallback font.
 - Check that the font's license allows use in a video. Apple's San Francisco has narrow terms, so use Inter for iOS interfaces unless the person says otherwise.
 - GSAP is free to use but not open source, so `new_video.py` downloads it into each project. Don't commit it to this skill.
 - Keep everything else local. A file that loads from the network during a render can be missing from some frames.
